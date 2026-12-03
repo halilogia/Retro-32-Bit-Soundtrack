@@ -7,6 +7,9 @@ Kurulum gerektirmez, derleme gerektirmez, npm paketi yoktur. Sadece tarayıcı.
 
 **Sürüm:** 2.1.0 · [Güncel plan ve sürüm geçmişi](CHANGELOG.md) · [Mimari](ARCHITECTURE.md)
 
+**Belgeler:** [Tasarım sistemi](DESIGN.md) · [Mühendislik notları](KNOWLEDGE.md) · [Görev listesi](TASKS.md)
+· [Ajan kuralları](AGENTS.md) · [Geliştirici standartları](SKILLS.md)
+
 ---
 
 ## 🌟 Özellikler
@@ -178,6 +181,7 @@ Retro-32-Bit-Soundtrack/
 │   ├── build.mjs              # Tek dosya paket üreticisi (sıfır bağımlılık)
 │   ├── check.mjs              # Sözdizimi + mantık testleri (sıfır bağımlılık)
 │   └── make-icons.mjs         # PNG ikon üreticisi (sıfır bağımlılık)
+├── KNOWLEDGE.md               # Mühendislik değişmezleri, tuzaklar ve konvansiyonlar
 ├── docs/
 │   └── KNOWLEDGE.md           # Formüller, MIDI ve mimari notları
 └── dist/                      # Üretilen tek dosya sürümü (git'e dahil değil)
@@ -235,3 +239,5 @@ Bu proje açık kaynaklıdır. Kodları istediğiniz gibi değiştirebilir, geli
 Lisans metni için [LICENSE](LICENSE) dosyasına bakın.
 
 Geliştirici Notu: Kulaklık takmanız tavsiye edilir! 🎧
+
+- [DESIGN.md](DESIGN.md) — Görsel tasarım sistemi ve bileşen spesifikasyonu

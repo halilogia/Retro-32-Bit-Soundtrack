@@ -1,0 +1,24 @@
+# Görev Takibi
+
+## Aktif Görevler
+
+- [ ] WAV dışa aktarım seçeneği
+- [ ] Özel ölçek seçici (Dorian, Phrygian Dominant, Pentatonic)
+- [ ] GitHub Actions ile otomatik `check` + `build`
+
+## Tamamlanan Görevler
+
+- [x] v2.0.0: index.html 17 ES modülüne bölündü
+- [x] v2.0.0: Mixer (vol/mute + reverb/delay gönderimleri) ve master CRUSH
+- [x] v2.0.0: MIDI dışa aktarımı
+- [x] v2.0.0: Preset kaydet/yükle + JSON paylaşımı + oturum geri yükleme
+- [x] v2.0.0: AudioWorklet (gürültü + bitcrush) ve yedek kaynak
+- [x] v2.0.0: PWA (manifest, service worker, ikonlar)
+- [x] v2.0.0: Tek dosya paket üreticisi ve test paketi
+- [x] Mobil uyumluluk iyileştirmeleri
+- [x] Yeni müzik türü ekleme altyapısı (veri tabanlı)
+- [x] Proje yapısı oluşturuldu
+- [x] 4 farklı müzik türü implementasyonu
+- [x] Görselleştirici eklendi
+- [x] Ses kayıt özelliği eklendi
+- [x] Dokümantasyon tamamlandı
