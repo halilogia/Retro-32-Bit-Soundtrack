@@ -5,6 +5,7 @@
 **Zero-dependency procedural retro music synthesizer running entirely in your browser.**  
 Every note, bassline, drum hit, and effect is synthesized in real time from mathematical waveforms via the Web Audio API & AudioWorklet — no audio samples, no runtime dependencies, no build step required.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-GitHub%20Pages-success.svg?logo=github)](https://halilogia.github.io/Retro-32-Bit-Soundtrack/)
 [![Version](https://img.shields.io/badge/Version-2.1.0-0ea5e9.svg)](package.json)
 [![License: GPL-3.0](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/Runtime%20Dependencies-0-10b981.svg)](package.json)
