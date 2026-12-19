@@ -844,6 +844,12 @@ async function run() {
       pagesWorkflow.includes(`s/const BUILD_ID = 'dev';/const BUILD_ID = '\${BUILD_ID}';/`) &&
       pagesWorkflow.includes(`grep -qF "const BUILD_ID = '\${BUILD_ID}';"`)
   );
+  assert(
+    'pages.yml check öncesi paketi üretir',
+    pagesWorkflow.indexOf('node tools/build.mjs') !== -1 &&
+      pagesWorkflow.indexOf('node tools/build.mjs') < pagesWorkflow.indexOf('node tools/check.mjs'),
+    'temiz klonda dist/ olmadan check.mjs kalır'
+  );
 
   const standalone = join(ROOT, 'dist', 'retro-synth-standalone.html');
   if (existsSync(standalone)) {

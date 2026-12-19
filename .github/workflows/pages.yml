@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: 22
 
+      - name: Build single-file distribution
+        run: node tools/build.mjs
+
       - name: Run integrity checks
         run: node tools/check.mjs
 
