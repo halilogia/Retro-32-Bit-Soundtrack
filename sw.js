@@ -1,4 +1,8 @@
-const CACHE = 'retro32-v2.1.0';
+// Cache adı yayın derlemesine bağlıdır: pages.yml BUILD_ID değerini commit kimliğiyle değiştirir.
+// Böylece uygulama dosyaları değiştiğinde service worker güncellenir ve eski JS/CSS önbellekte kalmaz.
+const CACHE_PREFIX = 'retro32-';
+const BUILD_ID = 'dev';
+const CACHE = `${CACHE_PREFIX}${BUILD_ID}`;
 
 const PRECACHE = [
   './',
@@ -52,7 +56,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     (async () => {
       const keys = await caches.keys();
-      await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
+      await Promise.all(
+        keys.filter((key) => key.startsWith(CACHE_PREFIX) && key !== CACHE).map((key) => caches.delete(key))
+      );
       await self.clients.claim();
     })()
   );
@@ -73,11 +79,23 @@ async function cacheFirst(request) {
   return response;
 }
 
+// Yeni HTML ile eski önbellekteki JS/CSS'in karışmaması için, HTML değiştiyse
+// varlıkları HTML yanıtlanmadan önce ağdan tazele.
+async function refreshAssets(cache) {
+  const assets = PRECACHE.filter((url) => url !== './' && url !== './index.html');
+  await Promise.allSettled(assets.map((url) => cache.add(new Request(url, { cache: 'reload' }))));
+}
+
 async function navigationHandler(request) {
   const cache = await caches.open(CACHE);
   try {
-    const response = await fetch(request);
-    if (response && response.ok) cache.put(request, response.clone());
+    const response = await fetch(request, { cache: 'no-store' });
+    if (response && response.ok) {
+      const cached = (await cache.match(request)) || (await cache.match('./index.html'));
+      const fresh = await response.clone().text();
+      if (cached && (await cached.text()) !== fresh) await refreshAssets(cache);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch (error) {
     const cached = (await cache.match(request)) || (await cache.match('./index.html'));

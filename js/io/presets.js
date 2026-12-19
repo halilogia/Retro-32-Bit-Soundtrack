@@ -83,7 +83,10 @@ export function listPresets() {
 export function savePreset(input) {
   const preset = validatePreset(input);
   const existing = listPresets().filter((item) => item.name !== preset.name);
-  const next = [...existing, preset].slice(-MAX_PRESETS);
+  if (existing.length >= MAX_PRESETS) {
+    throw new Error(`PRESET LİMİTİ: en fazla ${MAX_PRESETS} preset kaydedilebilir. Önce bir preset silin.`);
+  }
+  const next = [...existing, preset];
   if (!writeStore(STORE_KEY, next)) throw new Error('Tarayıcı depolaması dolu, preset kaydedilemedi.');
   return preset;
 }

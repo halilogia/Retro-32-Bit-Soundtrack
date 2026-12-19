@@ -54,13 +54,16 @@ export class Recorder {
       this.onError('Kayıt başlatılamadı.');
       return false;
     }
+    // Tercih listesi boşsa kaydedicinin kendi seçtiği biçimi kullan (ör. audio/mp4).
+    this.mimeType = this.recorder.mimeType || this.mimeType;
 
     this.recorder.ondataavailable = (event) => {
       if (event.data && event.data.size > 0) this.chunks.push(event.data);
     };
     this.recorder.onerror = () => this.onError('Kayıt sırasında hata oluştu.');
     this.recorder.onstop = () => {
-      const type = this.mimeType || 'audio/webm';
+      const chunkType = this.chunks.find((chunk) => chunk.type)?.type || '';
+      const type = this.recorder.mimeType || this.mimeType || chunkType || 'audio/webm';
       const blob = new Blob(this.chunks, { type });
       this.chunks = [];
       this.recorder = null;

@@ -643,6 +643,24 @@ async function run() {
   equal('preset adım sayısı diziye uygulanır', longPreset.sequence.melody.length, 64);
   presets.deletePreset('ikinci');
   equal('preset silinir', presets.listPresets().length, 1);
+  globalThis.localStorage.clear();
+  for (let i = 0; i < 40; i++) {
+    presets.savePreset({ ...preset, name: `limit-${String(i).padStart(2, '0')}` });
+  }
+  const fullNames = presets.listPresets().map((item) => item.name);
+  equal('preset limiti 40', fullNames.length, 40);
+  let limitRejected = 0;
+  try {
+    presets.savePreset({ ...preset, name: 'limit-40' });
+  } catch (error) {
+    limitRejected = error.message.includes('LİMİT') ? 1 : 2;
+  }
+  equal('41. farklı ad limit mesajıyla reddedilir', limitRejected, 1);
+  equal('limit aşımında mevcut kayıtlar korunur', presets.listPresets().map((item) => item.name), fullNames);
+  presets.savePreset({ ...preset, name: 'limit-00', mixer: { master: { volume: 0.4 } } });
+  equal('mevcut ad limit doluyken güncellenir', presets.listPresets().length, 40);
+  equal('güncellenen kayıt yazılır', presets.getPreset('limit-00').mixer.master.volume, 0.4);
+  globalThis.localStorage.clear();
   let rejected = 0;
   try {
     presets.validatePreset({ app: 'başka-uygulama' });
@@ -712,6 +730,44 @@ async function run() {
   equal('destek yokken başlatma başarısız', testRecorder.start(), false);
   assert('hata bildirildi', errored.length === 1, errored.join('|'));
 
+  class FakeMediaRecorder {
+    static isTypeSupported() {
+      return false;
+    }
+    constructor() {
+      this.mimeType = 'audio/mp4';
+      this.state = 'inactive';
+      this.ondataavailable = null;
+      this.onerror = null;
+      this.onstop = null;
+    }
+    start() {
+      this.state = 'recording';
+      if (this.ondataavailable) this.ondataavailable({ data: new Blob(['mp4-data'], { type: this.mimeType }) });
+    }
+    stop() {
+      this.state = 'inactive';
+      if (this.onstop) this.onstop();
+    }
+  }
+  const previousMediaRecorder = globalThis.MediaRecorder;
+  const previousWindowRecorder = globalThis.window.MediaRecorder;
+  const previousWindowStream = globalThis.window.MediaStream;
+  globalThis.MediaRecorder = FakeMediaRecorder;
+  globalThis.window.MediaRecorder = FakeMediaRecorder;
+  globalThis.window.MediaStream = function MediaStreamStub() {};
+  const mimeResults = [];
+  const mimeRecorder = new recorder.Recorder({
+    getStream: () => ({ getAudioTracks: () => [{ kind: 'audio' }] }),
+    onComplete: (blob, extension) => mimeResults.push({ type: blob.type, extension })
+  });
+  equal('tercih listesi boşken kayıt başlar', mimeRecorder.start(), true);
+  mimeRecorder.stop();
+  equal('mp4 kaydı gerçek biçimiyle m4a iner', mimeResults, [{ type: 'audio/mp4', extension: 'm4a' }]);
+  globalThis.MediaRecorder = previousMediaRecorder;
+  globalThis.window.MediaRecorder = previousWindowRecorder;
+  globalThis.window.MediaStream = previousWindowStream;
+
   const registered = new Map();
   class AudioWorkletProcessorStub {
     constructor() {
@@ -770,6 +826,24 @@ async function run() {
   for (const file of ['./index.html', './css/main.css', './js/main.js', './js/worklets/crush-processor.js']) {
     assert(`sw.js ön belleği ${file}`, swSource.includes(`'${file}'`));
   }
+  assert(
+    'sw.js ön ekli önbellekleri temizler',
+    swSource.includes('key.startsWith(CACHE_PREFIX) && key !== CACHE'),
+    'başka uygulamaların cache kayıtları silinmemeli'
+  );
+  assert('sw.js derleme kimliği yer tutucusu', swSource.includes("const BUILD_ID = 'dev';"));
+  assert(
+    'sw.js yeni HTML ile varlıkları birlikte tazeler',
+    swSource.includes('await refreshAssets(cache)'),
+    'HTML değişince JS/CSS ağdan yenilenmeli'
+  );
+  const pagesWorkflow = readFileSync(join(ROOT, '.github', 'workflows', 'pages.yml'), 'utf8');
+  assert(
+    'pages.yml sw.js derleme kimliğini enjekte eder',
+    pagesWorkflow.includes('BUILD_ID="${GITHUB_SHA:0:7}"') &&
+      pagesWorkflow.includes(`s/const BUILD_ID = 'dev';/const BUILD_ID = '\${BUILD_ID}';/`) &&
+      pagesWorkflow.includes(`grep -qF "const BUILD_ID = '\${BUILD_ID}';"`)
+  );
 
   const standalone = join(ROOT, 'dist', 'retro-synth-standalone.html');
   if (existsSync(standalone)) {

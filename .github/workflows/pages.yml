@@ -32,6 +32,10 @@ jobs:
           mkdir -p _site
           cp index.html manifest.webmanifest sw.js _site/
           cp -r css js assets _site/
+          # Service worker cache adını commit kimliğiyle sürümle; değişmeyen sw.js eski JS/CSS'i kalıcı tutmasın.
+          BUILD_ID="${GITHUB_SHA:0:7}"
+          sed -i "s/const BUILD_ID = 'dev';/const BUILD_ID = '${BUILD_ID}';/" _site/sw.js
+          grep -qF "const BUILD_ID = '${BUILD_ID}';" _site/sw.js
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
